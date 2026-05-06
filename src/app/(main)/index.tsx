@@ -1,116 +1,140 @@
+import HeaderComp from "@/src/components/atoms/Headercomp";
 import Calls from "@/src/components/molecules/Calls";
 import Chats from "@/src/components/molecules/Chats";
-import Status from "@/src/components/molecules/Status";
-import Entypo from "@expo/vector-icons/Entypo";
-import EvilIcons from "@expo/vector-icons/EvilIcons";
+import Communities from "@/src/components/molecules/Communities";
+import Updates from "@/src/components/molecules/Updates";
+import { useRouter } from "expo-router"; // Navigation er jonno import
 import React, { useState } from "react";
-import {
-  StatusBar,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { moderateScale, scale, verticalScale } from "react-native-size-matters";
+import { Alert, StyleSheet, View } from "react-native";
+import { BottomNavigation, FAB } from "react-native-paper";
+import { moderateScale } from "react-native-size-matters";
 
 const Main = () => {
-  const [currentPage, setCurrentPage] = useState("calls");
+  const [index, setIndex] = useState(0);
+  const router = useRouter(); // Router initialize kora holo
 
-  const ActivePage = () => {
-    switch (currentPage) {
-      case "chat":
-        return <Chats />;
-      case "status":
-        return <Status />;
-      case "calls":
-        return <Calls />;
-      default:
-        return <Chats />;
-    }
-  };
+  const [routes] = useState([
+    {
+      key: "chats",
+      title: "Chats",
+      focusedIcon: "message",
+      unfocusedIcon: "message-outline",
+    },
+    {
+      key: "updates",
+      title: "Updates",
+      focusedIcon: "circle-slice-8",
+      unfocusedIcon: "circle-outline",
+    },
+    {
+      key: "communities",
+      title: "Communities",
+      focusedIcon: "account-group",
+      unfocusedIcon: "account-group-outline",
+    },
+    {
+      key: "calls",
+      title: "Calls",
+      focusedIcon: "phone",
+      unfocusedIcon: "phone-outline",
+    },
+  ]);
 
-  const FriendshipHeader = () => {
+  const renderScene = BottomNavigation.SceneMap({
+    chats: Chats,
+    updates: Updates,
+    communities: Communities,
+    calls: Calls,
+  });
+
+  const renderHeader = () => {
+    const currentRoute = routes[index];
     return (
-      <View style={styles.friendShipHeaderStyle}>
-        <Text style={styles.friendShipText}>FriendShip</Text>
-        <View style={styles.iconContainer}>
-          <EvilIcons name="search" style={styles.headerIcon} />
-          <Entypo name="dots-three-vertical" style={styles.headerIcon} />
-        </View>
-      </View>
+      <HeaderComp
+        title={currentRoute.key === "chats" ? "WhatsApp" : currentRoute.title}
+        isChat={currentRoute.key === "chats"}
+      />
     );
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar backgroundColor="#008069" barStyle={"light-content"} />
-      <FriendshipHeader />
-      <View style={styles.topBarContainer}>
-        {["chat", "status", "calls"].map((item, index) => {
-          return (
-            <TouchableOpacity
-              key={index}
-              onPress={() => setCurrentPage(item)}
-              style={[
-                styles.topBarButton,
-                item === currentPage && { borderColor: "white" },
-              ]}
-            >
-              <Text style={styles.topBarText}>{item}</Text>
-            </TouchableOpacity>
-          );
-        })}
+    <View style={styles.container}>
+      {renderHeader()}
+
+      <View style={{ flex: 1 }}>
+        <BottomNavigation
+          navigationState={{ index, routes }}
+          onIndexChange={setIndex}
+          renderScene={renderScene}
+          barStyle={{ backgroundColor: "white", height: moderateScale(70) }}
+          activeColor="#008069"
+        />
+
+        {/* --- Floating Action Buttons (Shudhu Chat Tab-e dekhabe) --- */}
+        {index === 0 && (
+          <View style={styles.fabContainer}>
+            {/* Meta AI Style Icon */}
+            <FAB
+              icon="creation" // AI or spark icon
+              style={styles.aiFab}
+              color="#008069"
+              onPress={() =>
+                Alert.alert("Meta AI", "AI Assistant coming soon!")
+              }
+              size="small"
+            />
+
+            {/* Main Plus (+) Icon - Work to navigate chat */}
+            <FAB
+              icon="message-plus" // WhatsApp-er moto message icon
+              style={styles.plusFab}
+              color="white"
+              onPress={() => {
+                console.log("Opening Contact List...");
+                router.push("/(main)/new-chat" as any); // Eti apnar contact list screen-e niye jabe
+              }}
+            />
+          </View>
+        )}
       </View>
-      {ActivePage()}
-    </SafeAreaView>
+    </View>
   );
 };
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "white",
+    // Top margin phone notch er jonno
+    paddingTop: moderateScale(1),
+    paddingBottom: moderateScale(30),
   },
-  topBarContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: scale(12),
-    backgroundColor: "#008069",
-    gap: scale(10),
-  },
-  topBarButton: {
-    flex: 1,
+  fabContainer: {
+    position: "absolute",
+    right: moderateScale(16),
+    // Bottom bar er thik upore rakhar jonno position
+    bottom: moderateScale(85),
     alignItems: "center",
-    borderBottomWidth: 3,
-    paddingBottom: verticalScale(10),
-    borderColor: "#008069",
   },
-  topBarText: {
-    fontSize: moderateScale(14),
-    fontWeight: "bold",
-    color: "white",
-    textTransform: "uppercase",
-  },
-  headerIcon: {
-    fontSize: moderateScale(24),
-    color: "white",
-  },
-  friendShipHeaderStyle: {
-    backgroundColor: "#008069",
-    flexDirection: "row",
+  aiFab: {
+    backgroundColor: "#FFFFFF",
+    marginBottom: moderateScale(15),
+    elevation: 4,
+    borderRadius: moderateScale(12),
+    width: moderateScale(42),
+    height: moderateScale(42),
+    justifyContent: "center",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: scale(15),
-    paddingBottom: verticalScale(17),
-    paddingTop: verticalScale(10),
   },
-  iconContainer: {
-    flexDirection: "row",
-    gap: scale(10),
-  },
-  friendShipText: {
-    fontSize: moderateScale(20),
-    fontWeight: "bold",
-    color: "white",
+  plusFab: {
+    backgroundColor: "#008069",
+    borderRadius: moderateScale(16),
+    elevation: 5,
+    width: moderateScale(56),
+    height: moderateScale(56),
+    justifyContent: "center",
+    alignItems: "center",
   },
 });
+
 export default Main;
